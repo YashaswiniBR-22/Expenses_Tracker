@@ -1,0 +1,74 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Summary - Expenses Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Expense Summary</h2>
+</div>
+
+<div class="summary-filters">
+  <form method="get" class="filter-form">
+    <div class="filter-group">
+      <label for="month">Select Month:</label>
+      <input type="month" name="month" id="month" class="form-control" value="{{ selected_month }}">
+      <button type="submit" class="btn btn-secondary">View</button>
+    </div>
+  </form>
+</div>
+
+<div class="summary-cards">
+  <div class="summary-card">
+    <h3>Monthly Total</h3>
+    <div class="summary-amount">${{ monthly_total|floatformat:2 }}</div>
+    <p class="summary-period">{{ month_name }} {{ year }}</p>
+  </div>
+  
+  <div class="summary-card">
+    <h3>Overall Total</h3>
+    <div class="summary-amount">${{ overall_total|floatformat:2 }}</div>
+    <p class="summary-period">All Time</p>
+  </div>
+  
+  <div class="summary-card">
+    <h3>Expenses This Month</h3>
+    <div class="summary-count">{{ expense_count }}</div>
+    <p class="summary-period">Total: {{ overall_count }}</p>
+  </div>
+</div>
+
+{% if category_totals %}
+  <div class="category-breakdown">
+    <h3>Breakdown by Category ({{ month_name }} {{ year }})</h3>
+    <div class="category-list">
+      {% for item in category_totals %}
+        <div class="category-item">
+          <div class="category-name">{{ item.category__name }}</div>
+          <div class="category-amount">${{ item.total|floatformat:2 }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{% if top_expenses %}
+  <div class="top-expenses">
+    <h3>Top 5 Expenses ({{ month_name }} {{ year }})</h3>
+    <div class="expenses-list">
+      {% for expense in top_expenses %}
+        <div class="expense-card">
+          <div class="expense-header">
+            <h4><a href="{% url 'expense-detail' expense.pk %}">{{ expense.title }}</a></h4>
+            <span class="expense-amount">${{ expense.amount|floatformat:2 }}</span>
+          </div>
+          <div class="expense-meta">
+            <span class="category-badge">{{ expense.category.name }}</span>
+            <span class="date">{{ expense.date|date:"M d, Y" }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+

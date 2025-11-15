@@ -1,0 +1,53 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}{{ expense.title }} - Expenses Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>Expense Details</h2>
+  <div class="header-actions">
+    <a href="{% url 'expense-edit' expense.pk %}" class="btn btn-warning">Edit</a>
+    <a href="{% url 'expense-delete' expense.pk %}" class="btn btn-danger">Delete</a>
+    <a href="{% url 'expenses-home' %}" class="btn btn-secondary">Back to List</a>
+  </div>
+</div>
+
+<div class="expense-detail">
+  <div class="detail-section">
+    <h3>{{ expense.title }}</h3>
+    <div class="detail-amount">${{ expense.amount|floatformat:2 }}</div>
+  </div>
+  
+  <div class="detail-info">
+    <div class="info-row">
+      <span class="info-label">Category:</span>
+      <span class="category-badge">{{ expense.category.name }}</span>
+    </div>
+    
+    <div class="info-row">
+      <span class="info-label">Date:</span>
+      <span>{{ expense.date|date:"F d, Y" }}</span>
+    </div>
+    
+    {% if expense.description %}
+      <div class="info-row">
+        <span class="info-label">Description:</span>
+        <p>{{ expense.description }}</p>
+      </div>
+    {% endif %}
+    
+    <div class="info-row">
+      <span class="info-label">Created:</span>
+      <span>{{ expense.created_at|date:"F d, Y g:i A" }}</span>
+    </div>
+    
+    {% if expense.updated_at != expense.created_at %}
+      <div class="info-row">
+        <span class="info-label">Last Updated:</span>
+        <span>{{ expense.updated_at|date:"F d, Y g:i A" }}</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

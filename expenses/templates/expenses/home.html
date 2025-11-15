@@ -1,0 +1,68 @@
+{% extends 'expenses/base.html' %}
+
+{% block title %}Expenses - Expenses Tracker{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>All Expenses</h2>
+  <a href="{% url 'expense-add' %}" class="btn btn-primary">+ Add New Expense</a>
+</div>
+
+<div class="filters">
+  <form method="get" class="filter-form">
+    <div class="filter-group">
+      <label for="category">Filter by Category:</label>
+      <select name="category" id="category" class="form-control">
+        <option value="">All Categories</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+            {{ category.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label for="month">Filter by Month:</label>
+      <input type="month" name="month" id="month" class="form-control" value="{{ selected_month|default:'' }}">
+    </div>
+    
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{% url 'expenses-home' %}" class="btn btn-link">Clear</a>
+  </form>
+</div>
+
+<div class="total-summary">
+  <h3>Total: ${{ total_amount|floatformat:2 }}</h3>
+</div>
+
+{% if expenses %}
+  <div class="expenses-list">
+    {% for expense in expenses %}
+      <div class="expense-card">
+        <div class="expense-header">
+          <h3><a href="{% url 'expense-detail' expense.pk %}">{{ expense.title }}</a></h3>
+          <span class="expense-amount">${{ expense.amount|floatformat:2 }}</span>
+        </div>
+        <div class="expense-meta">
+          <span class="category-badge">{{ expense.category.name }}</span>
+          <span class="date">{{ expense.date|date:"M d, Y" }}</span>
+        </div>
+        {% if expense.description %}
+          <p class="expense-description">{{ expense.description|truncatewords:20 }}</p>
+        {% endif %}
+        <div class="expense-actions">
+          <a href="{% url 'expense-detail' expense.pk %}" class="btn btn-sm btn-info">View</a>
+          <a href="{% url 'expense-edit' expense.pk %}" class="btn btn-sm btn-warning">Edit</a>
+          <a href="{% url 'expense-delete' expense.pk %}" class="btn btn-sm btn-danger">Delete</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No expenses found. <a href="{% url 'expense-add' %}">Add your first expense</a> to get started!</p>
+  </div>
+{% endif %}
+{% endblock %}
+
